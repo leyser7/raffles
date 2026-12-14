@@ -1,0 +1,39 @@
+<main>
+  <p role="status">{{ message }}</p>
+  @if (!auth.token) {
+  <form (ngSubmit)="login()">
+    <mat-form-field>
+      <mat-label>Correo</mat-label>
+      <input matInput type="email" name="email" [(ngModel)]="email" required />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Contraseña</mat-label>
+      <input
+        matInput
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        required
+      />
+    </mat-form-field>
+    <button mat-raised-button type="submit">Entrar</button>
+  </form>
+  } @else { @for (ticket of tickets; track ticket.id) {
+  <div class="row">
+    <strong>{{ ticket.id }}</strong>
+    <mat-form-field>
+      <mat-label>Nombre</mat-label>
+      <input matInput [(ngModel)]="ticket.name" maxlength="60" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Estado</mat-label>
+      <mat-select [(value)]="ticket.state">
+        <mat-option value="available">Libre</mat-option>
+        <mat-option value="reserved">Reservada</mat-option>
+        <mat-option value="paid">Pagada</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button mat-button (click)="save(ticket)">Guardar</button>
+  </div>
+  } }
+</main>

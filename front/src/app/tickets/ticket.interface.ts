@@ -1,5 +1,7 @@
+export type TicketState = 'available' | 'reserved' | 'paid';
+
 export interface Ticket {
-    id: number;
-    name: string;
-    state: string;
-  }
+  id: string;
+  state: TicketState;
+  name?: string;
+}

@@ -1,21 +1,15 @@
 <div class="card-container">
-  @for (ticket of tickets; track ticket.name) { @switch (ticket.state) { @case
-  ('reserved') {
-  <div class="card custom-card-reserved" (click)="openDialog(ticket)">
-    <p class="card-title card-id">{{ ticket.id }}</p>
-    <p class="card-text card-name">{{ ticket.name }}</p>
-  </div>
-  } @case ('paid') {
-  <div class="card custom-card-paid" (click)="openDialog(ticket)">
-    <p class="card-title card-id">{{ ticket.id }}</p>
-    <p class="card-text card-name">{{ ticket.name }}</p>
-  </div>
-  } @default {
-  <div class="card custom-card-available" (click)="openDialog(ticket)">
-    <p class="card-title card-id">{{ ticket.id }}</p>
-    <p class="card-text card-name">{{ ticket.name }}</p>
-  </div>
-  } } } @empty {
-  <li>There are no items.</li>
+  @for (ticket of tickets; track ticket.id) {
+  <button
+    type="button"
+    class="card custom-card-{{ ticket.state }}"
+    [disabled]="ticket.state !== 'available'"
+    (click)="openDialog(ticket)"
+  >
+    <span class="card-id">{{ ticket.id }}</span>
+    <span class="card-name">{{ labels[ticket.state] }}</span>
+  </button>
+  } @empty {
+  <p>Cargando boletas…</p>
   }
 </div>

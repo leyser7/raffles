@@ -1,22 +1,18 @@
-<h1 mat-dialog-title>Comprar boleta {{ data.id }}</h1>
+<h1 mat-dialog-title>Reservar boleta {{ id }}</h1>
 <div mat-dialog-content>
-  <p>Cual es tu nombre ?</p>
   <mat-form-field>
-    <mat-label>Nombre</mat-label>
-    <input matInput [(ngModel)]="data.name" />
+    <mat-label>Tu nombre</mat-label>
+    <input matInput [(ngModel)]="name" maxlength="60" cdkFocusInitial />
   </mat-form-field>
-  <mat-form-field>
-    <mat-label for="prueba">Estado</mat-label>
-    <div>
-      <mat-select placeholder="test placeholder" [(value)]="data.state">
-        @for (state of states; track state) {
-        <mat-option [value]="state.value">{{ state.viewValue }}</mat-option>
-        }
-      </mat-select>
-    </div>
-  </mat-form-field>
+  <p>Tu nombre solo lo ve quien organiza la rifa.</p>
 </div>
 <div mat-dialog-actions>
-  <button mat-button (click)="onNoClick()">No Thanks</button>
-  <button mat-button [mat-dialog-close]="data" cdkFocusInitial>Ok</button>
+  <button mat-button mat-dialog-close>Cancelar</button>
+  <button
+    mat-button
+    [mat-dialog-close]="name.trim()"
+    [disabled]="name.trim().length < 2"
+  >
+    Reservar
+  </button>
 </div>

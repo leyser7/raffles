@@ -1,0 +1,10 @@
+{
+  "/api": {
+    "target": "https://REEMPLAZAR.cloudfront.net",
+    "changeOrigin": true
+  },
+  "/config.json": {
+    "target": "https://REEMPLAZAR.cloudfront.net",
+    "changeOrigin": true
+  }
+}
