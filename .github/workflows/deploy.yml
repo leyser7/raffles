@@ -1,0 +1,87 @@
+# push a main -> staging; botón "Run workflow" desde main -> prod.
+# Repo público: no usar pull_request_target ni imprimir datos en los logs.
+name: deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths: ["api/**", "front/**", "infra/template.yaml",
+            ".github/workflows/deploy.yml"]
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency: deploy-${{ github.event_name }}
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      STAGE: ${{ github.event_name == 'push' && 'staging' || 'prod' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+
+      - name: Lint y pruebas de la API
+        working-directory: api
+        run: |
+          uv sync --frozen
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest
+
+      - name: Build del frontend
+        working-directory: front
+        run: |
+          npm ci
+          npm run build
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Desplegar el stack
+        run: |
+          aws cloudformation deploy \
+            --stack-name "raffles-$STAGE" \
+            --template-file infra/template.yaml \
+            --capabilities CAPABILITY_NAMED_IAM \
+            --no-fail-on-empty-changeset \
+            --parameter-overrides environment="$STAGE"
+
+      - name: Publicar el código de la API
+        working-directory: api
+        run: |
+          uv export --frozen --no-dev -o requirements.txt
+          uv pip install --python-platform aarch64-manylinux_2_28 \
+            --python 3.12 --target package -r requirements.txt
+          cd package && zip -qr ../function.zip . && cd ..
+          zip -qr function.zip src -x '*__pycache__*'
+          aws lambda update-function-code \
+            --function-name "raffles-api-$STAGE" \
+            --zip-file fileb://function.zip > /dev/null
+
+      - name: Publicar el sitio
+        run: |
+          output() {
+            aws cloudformation describe-stacks --stack-name "raffles-$STAGE" \
+              --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" \
+              --output text
+          }
+          site=front/dist/front/browser
+          printf '{"region":"%s","clientId":"%s"}' \
+            "${{ vars.AWS_REGION }}" "$(output UserPoolClientId)" \
+            > "$site/config.json"
+          bucket=$(output SiteBucketName)
+          aws s3 sync "$site" "s3://$bucket" --delete
+          aws cloudfront create-invalidation \
+            --distribution-id "$(output DistributionId)" \
+            --paths '/*' > /dev/null
