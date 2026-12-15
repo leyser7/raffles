@@ -1,59 +1,60 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Ticket } from './ticket.interface';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { ModalComponent } from '../modal/modal.component';
-import { MatButtonModule } from '@angular/material/button';
-import { catchError } from 'rxjs/operators';
-import { throwError } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, catchError, switchMap, timer } from 'rxjs';
+import { Ticket, TicketState } from './ticket.interface';
+
+const REFRESH_MS = 10_000;
 
 @Component({
   selector: 'app-tickets',
   templateUrl: './tickets.component.html',
   standalone: true,
-  imports: [MatButtonModule, MatDialogModule],
   styleUrls: ['./tickets.component.css'],
 })
 export class TicketsComponent implements OnInit {
   tickets: Ticket[] = [];
-  selectedTicket: Ticket = {} as Ticket;
-  closeResult = '';
+  refreshFailed = false;
+  labels = { available: 'Libre', reserved: 'Reservada', paid: 'Pagada' };
+  summaryLabels = {
+    available: 'Libres',
+    reserved: 'Reservadas',
+    paid: 'Pagadas',
+  };
+  states: TicketState[] = ['available', 'reserved', 'paid'];
+  counts: Record<TicketState, number> = {
+    available: 0,
+    reserved: 0,
+    paid: 0,
+  };
 
-  constructor(private http: HttpClient, private dialog: MatDialog) {}
+  constructor(private http: HttpClient, private destroyRef: DestroyRef) {}
 
   ngOnInit(): void {
-    this.getTickets();
-  }
-
-  openDialog(data: Ticket): void {
-    const dialogRef = this.dialog.open(ModalComponent, {
-      data: data,
-    });
-    dialogRef.afterClosed().subscribe((data: Ticket) => {
-      if (!data) {
-        return;
-      }
-      this.postTickets({
-        id: data.id,
-        name: data.name,
-        state: data.state,
-      });
-    });
-  }
-
-  getTickets(): void {
-    this.http
-      .get<Ticket[]>('http://localhost:3000/tickets')
-      .subscribe((data: Ticket[]) => {
-        this.tickets = data.sort((a, b) => a.id - b.id);
+    timer(0, REFRESH_MS)
+      .pipe(
+        switchMap(() =>
+          this.http.get<Ticket[]>('/api/tickets').pipe(
+            catchError(() => {
+              this.refreshFailed = true;
+              return EMPTY;
+            })
+          )
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((tickets) => {
+        this.tickets = tickets;
+        this.counts = this.countByState(tickets);
+        this.refreshFailed = false;
       });
   }
 
-  postTickets(newTicketData: any): void {
-    this.http
-      .post('http://localhost:3000/tickets', newTicketData)
-      .subscribe(() => {
-        this.getTickets();
-      });
+  private countByState(tickets: Ticket[]): Record<TicketState, number> {
+    const counts = { available: 0, reserved: 0, paid: 0 };
+    for (const ticket of tickets) {
+      counts[ticket.state]++;
+    }
+    return counts;
   }
 }
