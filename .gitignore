@@ -6,3 +6,6 @@ __pycache__/
 api/package/
 api/function.zip
 api/requirements.txt
+
+CLAUDE.md
+api/uv.lock
