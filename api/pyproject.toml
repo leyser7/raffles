@@ -1,0 +1,28 @@
+[project]
+name = "raffles-api"
+version = "0.1.0"
+description = "API de la rifa: consulta, reserva y administración de boletas."
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.9"]
+
+[dependency-groups]
+dev = [
+    "boto3>=1.35",
+    "moto[dynamodb]>=5.2.7",
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "ruff>=0.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "B", "UP", "PERF", "T20", "C4", "PIE", "RUF"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests/unit"]
