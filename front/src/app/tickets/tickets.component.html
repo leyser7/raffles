@@ -1,21 +1,22 @@
+@if (refreshFailed) {
+<p role="status">No se pudo actualizar. Se reintenta solo.</p>
+}
+@if (tickets.length) {
+<ul class="summary">
+  @for (state of states; track state) {
+  <li class="custom-card-{{ state }}">
+    {{ summaryLabels[state] }}: {{ counts[state] }}
+  </li>
+  }
+</ul>
+}
 <div class="card-container">
-  @for (ticket of tickets; track ticket.name) { @switch (ticket.state) { @case
-  ('reserved') {
-  <div class="card custom-card-reserved" (click)="openDialog(ticket)">
-    <p class="card-title card-id">{{ ticket.id }}</p>
-    <p class="card-text card-name">{{ ticket.name }}</p>
+  @for (ticket of tickets; track ticket.id) {
+  <div class="card custom-card-{{ ticket.state }}">
+    <span class="card-id">{{ ticket.id }}</span>
+    <span class="card-name">{{ labels[ticket.state] }}</span>
   </div>
-  } @case ('paid') {
-  <div class="card custom-card-paid" (click)="openDialog(ticket)">
-    <p class="card-title card-id">{{ ticket.id }}</p>
-    <p class="card-text card-name">{{ ticket.name }}</p>
-  </div>
-  } @default {
-  <div class="card custom-card-available" (click)="openDialog(ticket)">
-    <p class="card-title card-id">{{ ticket.id }}</p>
-    <p class="card-text card-name">{{ ticket.name }}</p>
-  </div>
-  } } } @empty {
-  <li>There are no items.</li>
+  } @empty {
+  <p>Cargando boletas…</p>
   }
 </div>
