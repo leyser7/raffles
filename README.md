@@ -1,28 +1,46 @@
 # Rifa App
 
-Rifa App es una aplicación web que permite a los usuarios comprar boletos para participar en rifas de diferentes premios. La aplicación cuenta con las siguientes características:
+Rifa de 100 boletas (00 a 99). Cualquiera puede ver en `/tickets` cuáles están
+libres, reservadas o pagadas; el tablero se actualiza solo cada 10 segundos y
+está pensado para proyectarse. Solo el administrador, en `/admin`, reserva,
+marca pagos, libera y ve los nombres.
 
-## Frontend
+| Carpeta | Qué es |
+|---|---|
+| `front/` | Angular 17, sitio estático en S3 + CloudFront |
+| `api/` | Lambda en Python 3.12 detrás de API Gateway, bajo `/api` |
+| `infra/` | CloudFormation de la aplicación (`template.yaml`) |
 
-El frontend está desarrollado con Angular, un framework de Javascript para crear aplicaciones web dinámicas y responsivas. El frontend ofrece una interfaz de usuario amigable, que permite a los usuarios ver las rifas disponibles, seleccionar los boletos que desean comprar, ingresar sus datos personales y reservar
+## Desarrollo
 
-## Backend
+```bash
+cd api && uv sync && uv run pytest
+cd front && npm install && npm start
+```
 
-El backend está desarrollado con Node.js y Express, un entorno de ejecución de Javascript y un framework web para crear aplicaciones web robustas y escalables. El backend se encarga de la lógica de negocio, la autenticación, la validación y la comunicación con la base de datos.
+## Configuración inicial (una sola vez)
 
-## Base de datos
+1. Tener en AWS un rol que GitHub Actions pueda asumir desde la rama `main`
+   de este repositorio, con permisos para desplegar la aplicación.
+2. En GitHub, Settings > Secrets and variables > Actions: secret
+   `AWS_ROLE_ARN` (el ARN de ese rol) y variable `AWS_REGION`.
+3. Después del primer despliegue, crear el administrador con el
+   `UserPoolId` del stack, desde una terminal propia:
 
-La base de datos utilizada es dynamodb, un servicio de base de datos NoSQL ofrecido por Amazon Web Services. La base de datos almacena la información de los boletos, los usuarios y las transacciones.
+   ```bash
+   aws cognito-idp admin-create-user --user-pool-id <id> \
+     --username <correo> --message-action SUPPRESS
+   aws cognito-idp admin-set-user-password --user-pool-id <id> \
+     --username <correo> --password '<clave>' --permanent
+   ```
 
-## Instalación
+## Despliegue
 
-Para instalar y ejecutar la aplicación, se requieren los siguientes pasos:
+- `push` a `main` despliega **staging**.
+- "Run workflow" sobre `main` despliega **prod**.
 
-- Clonar el repositorio con el comando `https://github.com/leyser7/raffles.git`
-- Instalar las dependencias con el comando `npm install`
-- Iniciar el servidor con el comando `npm start`
-- Abrir el navegador y acceder a la dirección `http://localhost:3000`
+La URL es la salida `Url` del stack. El administrador entra por `/admin`.
 
 ## Licencia
 
-Este proyecto está bajo la licencia MIT. Consulte el archivo LICENSE para más detalles.
+MIT. Ver [LICENSE](LICENSE).

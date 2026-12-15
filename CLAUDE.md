@@ -27,3 +27,10 @@ Infraestructura en `infra/template.yaml`.
 `uv sync`, luego `make lint`, `make test`, `make format` y `make package`.
 `ruff` con línea de 79 y la regla `COM` (coma final cuando una llamada o firma
 no cabe en una línea: un argumento por línea).
+
+## Despliegue
+
+`.github/workflows/deploy.yml`: push a `main` despliega staging y "Run
+workflow" despliega prod, con OIDC hacia AWS y sin llaves permanentes. El
+repo es público: no usar `pull_request_target` ni imprimir datos en los logs.
+`infra/github-oidc.yaml` (el rol de AWS) no se sube; vive solo en local.
