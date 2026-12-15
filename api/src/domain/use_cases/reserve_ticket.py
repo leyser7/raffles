@@ -8,4 +8,6 @@ class ReserveTicket:
 
     def execute(self, ticket_id: str, name: str) -> Ticket | None:
         ticket = Ticket(id=ticket_id, state=TicketState.RESERVED, name=name)
-        return ticket if self._repository.reserve(ticket) else None
+        if self._repository.reserve_if_available(ticket):
+            return ticket
+        return None

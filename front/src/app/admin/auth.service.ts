@@ -11,7 +11,6 @@ interface AuthResponse {
   AuthenticationResult?: { IdToken: string };
 }
 
-/** Inicio de sesión contra Cognito. El token vive solo en memoria. */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   token: string | null = null;

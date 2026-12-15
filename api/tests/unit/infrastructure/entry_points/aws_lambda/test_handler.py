@@ -3,34 +3,13 @@ import json
 import pytest
 
 from src.application import containers
-from src.domain.entities.ticket import Ticket
-from src.domain.ports.ticket_repository import TicketRepository
 from src.infrastructure.entry_points.aws_lambda.handler import handler
-
-
-class FakeRepository(TicketRepository):
-    def __init__(self) -> None:
-        self.items: dict[str, Ticket] = {}
-
-    def list_taken(self) -> list[Ticket]:
-        return list(self.items.values())
-
-    def reserve(self, ticket: Ticket) -> bool:
-        if ticket.id in self.items:
-            return False
-        self.save(ticket)
-        return True
-
-    def save(self, ticket: Ticket) -> None:
-        self.items[ticket.id] = ticket
-
-    def release(self, ticket_id: str) -> None:
-        self.items.pop(ticket_id, None)
+from tests.fakes import FakeTicketRepository
 
 
 @pytest.fixture(autouse=True)
 def repository(monkeypatch):
-    fake = FakeRepository()
+    fake = FakeTicketRepository()
     monkeypatch.setattr(containers, "ticket_repository", lambda: fake)
     return fake
 

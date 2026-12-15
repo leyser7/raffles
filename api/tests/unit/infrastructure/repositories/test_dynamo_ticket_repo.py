@@ -33,13 +33,13 @@ def ticket(name, state=TicketState.RESERVED):
 
 
 def test_reserve_does_not_overwrite(repository):
-    assert repository.reserve(ticket("Ana")) is True
-    assert repository.reserve(ticket("Luis")) is False
+    assert repository.reserve_if_available(ticket("Ana")) is True
+    assert repository.reserve_if_available(ticket("Luis")) is False
     assert repository.list_taken() == [ticket("Ana")]
 
 
 def test_save_overwrites_and_release_frees(repository):
-    repository.reserve(ticket("Ana"))
+    repository.reserve_if_available(ticket("Ana"))
     repository.save(ticket("Ana", TicketState.PAID))
     assert repository.list_taken() == [ticket("Ana", TicketState.PAID)]
     repository.release("01")

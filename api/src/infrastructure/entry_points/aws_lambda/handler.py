@@ -4,12 +4,15 @@ from typing import Any
 from pydantic import ValidationError
 
 from src.application import containers
-from src.domain.entities.ticket import TICKET_IDS, Reservation, TicketUpdate
+from src.domain.entities.ticket import (
+    TICKET_IDS,
+    Reservation,
+    Ticket,
+    TicketUpdate,
+)
 from src.domain.use_cases.list_tickets import ListTickets
 from src.domain.use_cases.reserve_ticket import ReserveTicket
 from src.domain.use_cases.update_ticket import NameRequiredError, UpdateTicket
-
-# Las rutas /api/admin/* las protege el autorizador JWT de API Gateway.
 
 
 def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
@@ -17,12 +20,8 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     repository = containers.ticket_repository()
 
     if route == "GET /api/tickets":
-        # Vista pública: nunca incluye nombres.
         tickets = ListTickets(repository).execute()
-        return _response(
-            200,
-            [{"id": t.id, "state": t.state.value} for t in tickets],
-        )
+        return _response(200, [_without_name(t) for t in tickets])
 
     if route == "GET /api/admin/tickets":
         tickets = ListTickets(repository).execute()
@@ -49,6 +48,10 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         return _response(400, {"message": "Datos no válidos"})
 
     return _response(404, {"message": "No encontrado"})
+
+
+def _without_name(ticket: Ticket) -> dict[str, str]:
+    return {"id": ticket.id, "state": ticket.state.value}
 
 
 def _response(status: int, body: Any) -> dict[str, Any]:

@@ -5,12 +5,10 @@ from src.domain.entities.ticket import Ticket
 
 class TicketRepository(ABC):
     @abstractmethod
-    def list_taken(self) -> list[Ticket]:
-        """Boletas reservadas o pagadas."""
+    def list_taken(self) -> list[Ticket]: ...
 
     @abstractmethod
-    def reserve(self, ticket: Ticket) -> bool:
-        """Guarda la boleta solo si está libre. False si ya no lo está."""
+    def reserve_if_available(self, ticket: Ticket) -> bool: ...
 
     @abstractmethod
     def save(self, ticket: Ticket) -> None: ...

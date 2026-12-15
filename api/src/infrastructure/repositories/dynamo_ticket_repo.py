@@ -11,7 +11,6 @@ class DynamoTicketRepository(TicketRepository):
         self._table = table
 
     def list_taken(self) -> list[Ticket]:
-        # 100 boletas caben de sobra en una sola página de Query.
         response = self._table.query(
             KeyConditionExpression="pk = :pk",
             ExpressionAttributeValues={":pk": _PARTITION},
@@ -22,7 +21,7 @@ class DynamoTicketRepository(TicketRepository):
             for i in response["Items"]
         ]
 
-    def reserve(self, ticket: Ticket) -> bool:
+    def reserve_if_available(self, ticket: Ticket) -> bool:
         errors = self._table.meta.client.exceptions
         try:
             self._table.put_item(
