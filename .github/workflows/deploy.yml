@@ -1,5 +1,3 @@
-# push a main -> staging; botón "Run workflow" desde main -> prod.
-# Repo público: no usar pull_request_target ni imprimir datos en los logs.
 name: deploy
 on:
   workflow_dispatch:
@@ -32,9 +30,7 @@ jobs:
         working-directory: api
         run: |
           uv sync --frozen
-          uv run ruff check .
-          uv run ruff format --check .
-          uv run pytest
+          make lint test
 
       - name: Build del frontend
         working-directory: front
@@ -60,11 +56,7 @@ jobs:
       - name: Publicar el código de la API
         working-directory: api
         run: |
-          uv export --frozen --no-dev -o requirements.txt
-          uv pip install --python-platform aarch64-manylinux_2_28 \
-            --python 3.12 --target package -r requirements.txt
-          cd package && zip -qr ../function.zip . && cd ..
-          zip -qr function.zip src -x '*__pycache__*'
+          make package
           aws lambda update-function-code \
             --function-name "raffles-api-$STAGE" \
             --zip-file fileb://function.zip > /dev/null
