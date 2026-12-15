@@ -23,12 +23,6 @@ class Ticket(BaseModel):
     name: str = ""
 
 
-class Reservation(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    name: Name
-
-
 class TicketUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

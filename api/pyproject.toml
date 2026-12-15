@@ -1,7 +1,7 @@
 [project]
 name = "raffles-api"
 version = "0.1.0"
-description = "API de la rifa: consulta, reserva y administración de boletas."
+description = "API de la rifa: consulta pública y administración de boletas."
 requires-python = ">=3.12"
 dependencies = ["pydantic>=2.9"]
 

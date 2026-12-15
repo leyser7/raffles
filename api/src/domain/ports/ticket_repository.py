@@ -8,9 +8,6 @@ class TicketRepository(ABC):
     def list_taken(self) -> list[Ticket]: ...
 
     @abstractmethod
-    def reserve_if_available(self, ticket: Ticket) -> bool: ...
-
-    @abstractmethod
     def save(self, ticket: Ticket) -> None: ...
 
     @abstractmethod

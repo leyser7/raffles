@@ -3,6 +3,7 @@ import json
 import pytest
 
 from src.application import containers
+from src.domain.entities.ticket import Ticket, TicketState
 from src.infrastructure.entry_points.aws_lambda.handler import handler
 
 
@@ -26,16 +27,12 @@ def call(route, ticket_id=None, body=None):
     return response["statusCode"], json.loads(response["body"])
 
 
-def reserve(ticket_id, body):
-    return call("POST /api/tickets/{id}/reservation", ticket_id, body)
-
-
 def update(ticket_id, body):
     return call("PUT /api/admin/tickets/{id}", ticket_id, body)
 
 
-def test_public_list_has_100_tickets_and_no_names():
-    reserve("07", {"name": "Ana"})
+def test_public_list_has_100_tickets_and_no_names(repository):
+    repository.save(Ticket(id="07", state=TicketState.RESERVED, name="Ana"))
     status, body = call("GET /api/tickets")
     assert status == 200
     assert len(body) == 100
@@ -43,28 +40,32 @@ def test_public_list_has_100_tickets_and_no_names():
     assert all("name" not in ticket for ticket in body)
 
 
-def test_a_taken_ticket_cannot_be_reserved_again(repository):
-    assert reserve("01", {"name": "Ana"})[0] == 201
-    assert reserve("01", {"name": "Luis"})[0] == 409
-    assert repository.items["01"].name == "Ana"
-
-
-@pytest.mark.parametrize(
-    "body",
-    [{}, {"name": "  "}, {"name": "x" * 61}, {"name": "Ana", "state": "paid"}],
-)
-def test_reservation_rejects_invalid_body(body, repository):
-    assert reserve("01", body)[0] == 400
+def test_the_public_cannot_reserve(repository):
+    status, _ = call(
+        "POST /api/tickets/{id}/reservation",
+        "01",
+        {"name": "Ana"},
+    )
+    assert status == 404
     assert repository.items == {}
 
 
 @pytest.mark.parametrize("ticket_id", ["100", "1", "abc"])
 def test_unknown_ticket(ticket_id):
-    assert reserve(ticket_id, {"name": "Ana"})[0] == 404
+    assert update(ticket_id, {"state": "paid", "name": "Ana"})[0] == 404
 
 
-def test_admin_sees_names_marks_paid_and_releases(repository):
-    reserve("05", {"name": "Ana"})
+@pytest.mark.parametrize(
+    "body",
+    [{}, {"state": "lost"}, {"state": "paid", "name": "x" * 61}],
+)
+def test_update_rejects_invalid_body(body, repository):
+    assert update("01", body)[0] == 400
+    assert repository.items == {}
+
+
+def test_admin_reserves_marks_paid_sees_names_and_releases(repository):
+    assert update("05", {"state": "reserved", "name": "Ana"})[0] == 200
     assert update("05", {"state": "paid", "name": "Ana"})[0] == 200
     assert call("GET /api/admin/tickets")[1][5] == {
         "id": "05",

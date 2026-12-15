@@ -21,17 +21,6 @@ class DynamoTicketRepository(TicketRepository):
             for i in response["Items"]
         ]
 
-    def reserve_if_available(self, ticket: Ticket) -> bool:
-        errors = self._table.meta.client.exceptions
-        try:
-            self._table.put_item(
-                Item=self._item(ticket),
-                ConditionExpression="attribute_not_exists(ticket_id)",
-            )
-        except errors.ConditionalCheckFailedException:
-            return False
-        return True
-
     def save(self, ticket: Ticket) -> None:
         self._table.put_item(Item=self._item(ticket))
 
