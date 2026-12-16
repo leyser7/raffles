@@ -3,8 +3,8 @@
 Rifa de 100 boletas (00 a 99). Cualquiera puede ver en `/tickets` cuáles están
 libres, reservadas o pagadas y quién reservó cada una; una cinta animada
 recorre las boletas libres mientras quede alguna. El tablero se adapta al
-tamaño de la pantalla, se actualiza solo cada 10 segundos y está pensado para
-proyectarse.
+tamaño de la pantalla (en pantallas anchas caben las 100 sin desplazarse), se
+actualiza solo cada 10 segundos y está pensado para proyectarse.
 Solo el administrador, en `/admin`, reserva, marca pagos y libera.
 
 | Carpeta | Qué es |
