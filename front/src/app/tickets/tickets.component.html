@@ -11,19 +11,15 @@
   }
 </ul>
 }
-@if (tickets.length && (tickerItems.length || freeIds)) {
-<div class="ticker" [class.ticker-stopped]="counts.available === 0">
+@if (tickets.length) {
+<div class="ticker" [class.ticker-stopped]="!freeIds.length">
   <div class="ticker-track" [style.animation-duration.s]="tickerSeconds">
     @for (copy of tickerCopies; track copy) {
     <ul class="ticker-list" [attr.aria-hidden]="copy === 1 ? 'true' : null">
-      @for (item of tickerItems; track item.id) {
-      <li class="ticker-item custom-card-{{ item.state }}">
-        {{ item.id }} · {{ item.name }} ·
-        {{ item.state === 'paid' ? 'Pagada' : 'Pendiente de pago' }}
-      </li>
-      }
-      @if (freeIds) {
-      <li class="ticker-item custom-card-available">Libres: {{ freeIds }}</li>
+      @for (id of freeIds; track id) {
+      <li class="ticker-item custom-card-available">{{ id }}</li>
+      } @empty {
+      <li class="ticker-message">Todas las boletas están tomadas</li>
       }
     </ul>
     }

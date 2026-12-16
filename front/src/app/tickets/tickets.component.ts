@@ -5,14 +5,8 @@ import { EMPTY, catchError, switchMap, timer } from 'rxjs';
 import { Ticket, TicketState } from './ticket.interface';
 
 const REFRESH_MS = 10_000;
-const SECONDS_PER_ITEM = 4;
+const SECONDS_PER_ITEM = 1.5;
 const MIN_TICKER_SECONDS = 24;
-
-interface TickerItem {
-  id: string;
-  name: string;
-  state: TicketState;
-}
 
 @Component({
   selector: 'app-tickets',
@@ -24,8 +18,7 @@ export class TicketsComponent implements OnInit {
   title = 'Rifa de Pesebre · Navidad · Alfonso López';
   tickets: Ticket[] = [];
   refreshFailed = false;
-  tickerItems: TickerItem[] = [];
-  freeIds = '';
+  freeIds: string[] = [];
   tickerCopies: number[] = [0];
   tickerSeconds = MIN_TICKER_SECONDS;
   labels = { available: 'Libre', reserved: 'Reservada', paid: 'Pagada' };
@@ -65,21 +58,13 @@ export class TicketsComponent implements OnInit {
   }
 
   private updateTicker(tickets: Ticket[]): void {
-    this.tickerItems = tickets
-      .filter((ticket) => ticket.state !== 'available')
-      .map((ticket) => ({
-        id: ticket.id,
-        name: ticket.name ?? '',
-        state: ticket.state,
-      }));
     this.freeIds = tickets
       .filter((ticket) => ticket.state === 'available')
-      .map((ticket) => ticket.id)
-      .join(', ');
-    this.tickerCopies = this.counts.available > 0 ? [0, 1] : [0];
+      .map((ticket) => ticket.id);
+    this.tickerCopies = this.freeIds.length > 0 ? [0, 1] : [0];
     this.tickerSeconds = Math.max(
       MIN_TICKER_SECONDS,
-      (this.tickerItems.length + 1) * SECONDS_PER_ITEM
+      this.freeIds.length * SECONDS_PER_ITEM
     );
   }
 
