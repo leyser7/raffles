@@ -5,6 +5,14 @@ import { EMPTY, catchError, switchMap, timer } from 'rxjs';
 import { Ticket, TicketState } from './ticket.interface';
 
 const REFRESH_MS = 10_000;
+const SECONDS_PER_ITEM = 4;
+const MIN_TICKER_SECONDS = 24;
+
+interface TickerItem {
+  id: string;
+  name: string;
+  state: TicketState;
+}
 
 @Component({
   selector: 'app-tickets',
@@ -13,8 +21,13 @@ const REFRESH_MS = 10_000;
   styleUrls: ['./tickets.component.css'],
 })
 export class TicketsComponent implements OnInit {
+  title = 'Rifa de Pesebre · Navidad · Alfonso López';
   tickets: Ticket[] = [];
   refreshFailed = false;
+  tickerItems: TickerItem[] = [];
+  freeIds = '';
+  tickerCopies: number[] = [0];
+  tickerSeconds = MIN_TICKER_SECONDS;
   labels = { available: 'Libre', reserved: 'Reservada', paid: 'Pagada' };
   summaryLabels = {
     available: 'Libres',
@@ -46,8 +59,28 @@ export class TicketsComponent implements OnInit {
       .subscribe((tickets) => {
         this.tickets = tickets;
         this.counts = this.countByState(tickets);
+        this.updateTicker(tickets);
         this.refreshFailed = false;
       });
+  }
+
+  private updateTicker(tickets: Ticket[]): void {
+    this.tickerItems = tickets
+      .filter((ticket) => ticket.state !== 'available')
+      .map((ticket) => ({
+        id: ticket.id,
+        name: ticket.name ?? '',
+        state: ticket.state,
+      }));
+    this.freeIds = tickets
+      .filter((ticket) => ticket.state === 'available')
+      .map((ticket) => ticket.id)
+      .join(', ');
+    this.tickerCopies = this.counts.available > 0 ? [0, 1] : [0];
+    this.tickerSeconds = Math.max(
+      MIN_TICKER_SECONDS,
+      (this.tickerItems.length + 1) * SECONDS_PER_ITEM
+    );
   }
 
   private countByState(tickets: Ticket[]): Record<TicketState, number> {

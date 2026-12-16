@@ -31,13 +31,13 @@ def update(ticket_id, body):
     return call("PUT /api/admin/tickets/{id}", ticket_id, body)
 
 
-def test_public_list_has_100_tickets_and_no_names(repository):
+def test_public_list_has_100_tickets_with_names(repository):
     repository.save(Ticket(id="07", state=TicketState.RESERVED, name="Ana"))
     status, body = call("GET /api/tickets")
     assert status == 200
     assert len(body) == 100
-    assert body[7] == {"id": "07", "state": "reserved"}
-    assert all("name" not in ticket for ticket in body)
+    assert body[7] == {"id": "07", "state": "reserved", "name": "Ana"}
+    assert body[8] == {"id": "08", "state": "available", "name": ""}
 
 
 def test_the_public_cannot_reserve(repository):
