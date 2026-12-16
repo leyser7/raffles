@@ -33,8 +33,6 @@ Resources:
       OnDemandThroughput:
         MaxReadRequestUnits: 20
         MaxWriteRequestUnits: 5
-      PointInTimeRecoverySpecification:
-        PointInTimeRecoveryEnabled: true
 
   UserPool:
     Type: AWS::Cognito::UserPool
