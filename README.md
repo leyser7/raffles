@@ -1,9 +1,10 @@
 # Rifa App
 
 Rifa de 100 boletas (00 a 99). Cualquiera puede ver en `/tickets` cuáles están
-libres, reservadas o pagadas; el tablero se actualiza solo cada 10 segundos y
-está pensado para proyectarse. Solo el administrador, en `/admin`, reserva,
-marca pagos, libera y ve los nombres.
+libres, reservadas o pagadas y quién reservó cada una; una cinta animada
+recorre las boletas tomadas y las libres mientras quede alguna sin tomar. El
+tablero se actualiza solo cada 10 segundos y está pensado para proyectarse.
+Solo el administrador, en `/admin`, reserva, marca pagos y libera.
 
 | Carpeta | Qué es |
 |---|---|

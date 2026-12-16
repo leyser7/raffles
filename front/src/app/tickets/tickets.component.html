@@ -1,3 +1,4 @@
+<h1 class="title">{{ title }}</h1>
 @if (refreshFailed) {
 <p role="status">No se pudo actualizar. Se reintenta solo.</p>
 }
@@ -10,11 +11,30 @@
   }
 </ul>
 }
+@if (tickets.length && (tickerItems.length || freeIds)) {
+<div class="ticker" [class.ticker-stopped]="counts.available === 0">
+  <div class="ticker-track" [style.animation-duration.s]="tickerSeconds">
+    @for (copy of tickerCopies; track copy) {
+    <ul class="ticker-list" [attr.aria-hidden]="copy === 1 ? 'true' : null">
+      @for (item of tickerItems; track item.id) {
+      <li class="ticker-item custom-card-{{ item.state }}">
+        {{ item.id }} · {{ item.name }} ·
+        {{ item.state === 'paid' ? 'Pagada' : 'Pendiente de pago' }}
+      </li>
+      }
+      @if (freeIds) {
+      <li class="ticker-item custom-card-available">Libres: {{ freeIds }}</li>
+      }
+    </ul>
+    }
+  </div>
+</div>
+}
 <div class="card-container">
   @for (ticket of tickets; track ticket.id) {
   <div class="card custom-card-{{ ticket.state }}">
     <span class="card-id">{{ ticket.id }}</span>
-    <span class="card-name">{{ labels[ticket.state] }}</span>
+    <span class="card-name">{{ ticket.name || labels[ticket.state] }}</span>
   </div>
   } @empty {
   <p>Cargando boletas…</p>
