@@ -1,17 +1,159 @@
 main {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 10px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 12px 24px;
+}
+
+.login {
+  padding-top: 2rem;
+}
+
+.login h1 {
+  font-size: 1.5rem;
 }
 
 form {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
-.row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+form button {
+  min-height: 48px;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 4px;
+}
+
+.bar h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.counts {
+  order: 3;
+  flex-basis: 100%;
+  color: #555555;
+  font-size: 0.9rem;
+}
+
+.filters {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  background-color: #ffffff;
+}
+
+.filters mat-button-toggle-group {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.filters mat-button-toggle {
+  flex: 1;
+  font-size: 0.8rem;
+}
+
+.ticket {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #dddddd;
+  border-left-width: 8px;
+  border-radius: 8px;
+}
+
+.ticket-available {
+  border-left-color: #32de84;
+}
+
+.ticket-reserved {
+  border-left-color: #3b32de;
+}
+
+.ticket-paid {
+  border-left-color: #de3232;
+}
+
+.ticket-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.ticket-id {
+  font-size: 1.5rem;
+}
+
+.ticket-state {
+  color: #555555;
+  font-size: 0.9rem;
+}
+
+.ticket-fields {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'name name'
+    'state save';
+  gap: 8px;
+  align-items: center;
+}
+
+.field-name {
+  grid-area: name;
+}
+
+.field-state {
+  grid-area: state;
+}
+
+.field-save {
+  grid-area: save;
+  min-width: 7rem;
+  min-height: 48px;
+}
+
+.empty {
+  padding: 2rem 0;
+  color: #555555;
+  text-align: center;
+}
+
+@media (min-width: 600px) {
+  .bar {
+    flex-wrap: nowrap;
+  }
+
+  .counts {
+    order: 0;
+    flex-basis: auto;
+    margin: 0 auto 0 1rem;
+  }
+
+  .filters {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .filters mat-button-toggle-group {
+    width: auto;
+    margin: 0 1rem 0 0;
+  }
+
+  .filters mat-form-field {
+    flex: 1;
+  }
+
+  .ticket-fields {
+    grid-template-columns: 1fr 12rem auto;
+    grid-template-areas: 'name state save';
+  }
 }

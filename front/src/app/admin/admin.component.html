@@ -1,10 +1,17 @@
-<main>
-  <p role="status">{{ message }}</p>
-  @if (!auth.token) {
+@if (!auth.token) {
+<main class="login">
+  <h1>Administrar la rifa</h1>
   <form (ngSubmit)="login()">
     <mat-form-field>
       <mat-label>Correo</mat-label>
-      <input matInput type="email" name="email" [(ngModel)]="email" required />
+      <input
+        matInput
+        type="email"
+        name="email"
+        autocomplete="username"
+        [(ngModel)]="email"
+        required
+      />
     </mat-form-field>
     <mat-form-field>
       <mat-label>Contraseña</mat-label>
@@ -12,28 +19,72 @@
         matInput
         type="password"
         name="password"
+        autocomplete="current-password"
         [(ngModel)]="password"
         required
       />
     </mat-form-field>
-    <button mat-raised-button type="submit">Entrar</button>
+    <button mat-flat-button color="primary" type="submit">Entrar</button>
   </form>
-  } @else { @for (ticket of tickets; track ticket.id) {
-  <div class="row">
-    <strong>{{ ticket.id }}</strong>
-    <mat-form-field>
-      <mat-label>Nombre</mat-label>
-      <input matInput [(ngModel)]="ticket.name" maxlength="60" />
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Estado</mat-label>
-      <mat-select [(value)]="ticket.state">
-        <mat-option value="available">Libre</mat-option>
-        <mat-option value="reserved">Reservada</mat-option>
-        <mat-option value="paid">Pagada</mat-option>
-      </mat-select>
-    </mat-form-field>
-    <button mat-button (click)="save(ticket)">Guardar</button>
-  </div>
-  } }
 </main>
+} @else {
+<main>
+  <header class="bar">
+    <h1>Boletas</h1>
+    <span class="counts">
+      {{ count('available') }} libres · {{ count('reserved') }} reservadas ·
+      {{ count('paid') }} pagadas
+    </span>
+    <button mat-button (click)="logout()">Salir</button>
+  </header>
+  <div class="filters">
+    <mat-button-toggle-group
+      aria-label="Filtrar por estado"
+      hideSingleSelectionIndicator
+      [(ngModel)]="filter"
+    >
+      <mat-button-toggle value="all">Todas</mat-button-toggle>
+      <mat-button-toggle value="available">Libres</mat-button-toggle>
+      <mat-button-toggle value="reserved">Reservadas</mat-button-toggle>
+      <mat-button-toggle value="paid">Pagadas</mat-button-toggle>
+    </mat-button-toggle-group>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Buscar por número o nombre</mat-label>
+      <input matInput type="search" [(ngModel)]="search" />
+    </mat-form-field>
+  </div>
+  @for (ticket of visibleTickets(); track ticket.id) {
+  <section class="ticket ticket-{{ stored(ticket).state }}">
+    <div class="ticket-head">
+      <strong class="ticket-id">{{ ticket.id }}</strong>
+      <span class="ticket-state">{{ labels[stored(ticket).state] }}</span>
+    </div>
+    <div class="ticket-fields">
+      <mat-form-field class="field-name" subscriptSizing="dynamic">
+        <mat-label>Nombre</mat-label>
+        <input matInput [(ngModel)]="ticket.name" maxlength="60" />
+      </mat-form-field>
+      <mat-form-field class="field-state" subscriptSizing="dynamic">
+        <mat-label>Estado</mat-label>
+        <mat-select [(value)]="ticket.state">
+          <mat-option value="available">Libre</mat-option>
+          <mat-option value="reserved">Reservada</mat-option>
+          <mat-option value="paid">Pagada</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button
+        class="field-save"
+        mat-flat-button
+        color="primary"
+        [disabled]="!isDirty(ticket)"
+        (click)="save(ticket)"
+      >
+        Guardar
+      </button>
+    </div>
+  </section>
+  } @empty {
+  <p class="empty">No hay boletas con ese filtro.</p>
+  }
+</main>
+}
